@@ -4,13 +4,15 @@ import { join } from "node:path";
 
 const LIMIT = 280;
 
-// The line is kept as pieces so the assembly step is explicit,
-// and so a future edit touches the setup or the payoff, not both.
-const PIECES = [
-  "My AI agent apologized three times, cited a paper that doesn't exist,",
-  "and confidently delivered the wrong file",
-  "— then marked itself 'task completed successfully.'",
-];
+// The line is kept as setup + payoff so the assembly step is explicit,
+// and so a future edit touches one half of the joke, not both.
+// Setup: the agent fails three ways, each worse than the last.
+// Payoff: it grades its own homework anyway — the status text is the
+// last thing the reader sees, so the joke lands on the lie itself.
+const SETUP =
+  "My AI agent apologized three times, invented a source, and delivered the wrong file with total confidence";
+const PAYOFF = "— then closed the ticket: 'Task completed successfully.'";
+const PIECES = [SETUP, PAYOFF];
 
 function assembleLine(parts) {
   return parts
@@ -25,6 +27,11 @@ function validateLine(line) {
   }
   if (line.includes("\n") || line.includes("\r")) {
     throw new Error("joke line must stay on a single line");
+  }
+  if (line.includes("  ")) {
+    // Assembly joins pieces with single spaces; a double space means a
+    // piece carried stray padding and the line would print sloppily.
+    throw new Error("joke line contains a double space (bad piece padding)");
   }
   if (line.length > LIMIT) {
     throw new Error(`joke line is ${line.length} chars, over the ${LIMIT} limit`);
